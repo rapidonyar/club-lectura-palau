@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ca-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLUB DE LECTURA PALAU</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f7;color:#152633;font:15px/1.45 system-ui,sans-serif}
+main{padding:clamp(14px,3vw,34px);max-width:1280px;margin:auto}
+header{background:#183747;color:#fff;border-radius:14px;padding:clamp(18px,4vw,36px)}
+h1{font:700 clamp(25px,4vw,40px)/1.12 Georgia,serif;margin:6px 0 10px}
+p{margin:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#bfe7df}
+section{margin-top:16px;background:white;border-radius:12px;padding:16px}
+.filters:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.field{display:grid;gap:4px;min-width:0}
+.search{flex:1 1 270px}
+label{font-weight:650}
+input,select,button{font:inherit;border:1px solid #536674;border-radius:7px;min-height:42px;padding:7px 10px;background:#fff;color:#152633;max-width:100%}
+button{background:#175747;color:#fff;cursor:pointer}
+button:hover{background:#103e34}
+:focus-visible{outline:3px solid #086d9e;outline-offset:3px}
+header:focus-visible{outline-color:#086d9e}
+h2{font-size:19px;margin:0 0 4px}
+#msg{color:#405661;margin-bottom:12px}
+.scroll{overflow:auto;max-height:62vh;border:1px solid #ccd6dc;border-radius:8px}
+table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;text-align:left}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+th,td{padding:10px 12px;border-bottom:1px solid #dce5e9}
+thead th{position:sticky;top:0;background:#e4efed;color:#173b35;z-index:1}
+tbody tr:nth-child(even){background:#f4f7f8}
+tbody th{font-weight:650}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button[hidden],.scroll[hidden]{display:none}
+@media(forced-colors:active){
+:focus-visible,header:focus-visible{outline-color:Highlight}
+input,select,button{border-color:ButtonText}
+th,td{border-bottom-color:CanvasText}
+}
+</style>
+</head>
+<body>
+<main>
+<header data-artifact-component="hero" tabindex="0" aria-labelledby="title">
+<p class="eyebrow">Catàleg del club</p>
+<h1 id="title">CLUB DE LECTURA PALAU</h1>
+<p>Consulta els títols, els autors, els anys de primera edició i els ISBN del full «Llibres».</p>
+</header>
+
+<section class="filters" id="filters" data-artifact-component="filters" tabindex="0" aria-label="Cerca i ordenació del catàleg">
+<div class="field search">
+<label for="q">Cerca per títol, autor o ISBN</label>
+<input id="q" type="search" placeholder="Escriu un títol, autor o ISBN…">
+</div>
+<div class="field">
+<label for="period">Segle</label>
+<select id="period">
+<option value="">Tots els segles</option>
+</select>
+</div>
+<div class="field">
+<label for="sort">Ordena per</label>
+<select id="sort">
+<option value="source">Ordre original</option>
+<option value="title">Títol</option>
+<option value="author">Autor/a</option>
+<option value="old">Any (més antic)</option>
+<option value="new">Any (més recent)</option>
+</select>
+</div>
+<div class="field">
+<label>&nbsp;</label>
+<button type="button" id="reset">Restableix</button>
+</div>
+</section>
+
+<section data-artifact-component="results" tabindex="0" aria-labelledby="results-title">
+<h2 id="results-title">Resultats</h2>
+<p id="msg" aria-live="polite"></p>
+<div class="scroll" id="grid">
+<table>
+<caption>Llista de llibres del club de lectura</caption>
+<thead>
+<tr>
+<th scope="col">Núm.</th>
+<th scope="col">Títol</th>
+<th scope="col">Autor/a</th>
+<th scope="col">Any</th>
+<th scope="col">ISBN-13</th>
+</tr>
+</thead>
+<tbody id="body"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script>
+const DATA = [{"id": "1", "title": "1984", "author": "George Orwell", "yearText": "1949", "isbn": "9788417420512", "year": 1949, "century": 20, "search": ""}, {"id": "2", "title": "A casa teníem un himne", "author": "Maria Climent", "yearText": "2023", "isbn": "9788412722741", "year": 2023, "century": 21, "search": ""}, {"id": "3", "title": "A la platja de Chesil", "author": "Ian McEwan", "yearText": "2007", "isbn": "9788499308449", "year": 2007, "century": 21, "search": ""}, {"id": "4", "title": "Adreça desconeguda", "author": "Kressmann Taylor", "yearText": "1939", "isbn": "9788482649580", "year": 1939, "century": 20, "search": ""}, {"id": "5", "title": "Adéu a Berlín", "author": "Christopher Isherwood", "yearText": "1939", "isbn": "9788483308981", "year": 1939, "century": 20, "search": ""}, {"id": "6", "title": "Aloma", "author": "Mercè Rodoreda", "yearText": "1938", "isbn": "9788499308586", "year": 1938, "century": 20, "search": ""}, {"id": "7", "title": "Aquest deu ser el lloc", "author": "Maggie O’Farrell", "yearText": "2016", "isbn": "9788494655623", "year": 2016, "century": 21, "search": ""}, {"id": "8", "title": "Ara no miris", "author": "Daphne du Maurier", "yearText": "1971", "isbn": "9788419474193", "year": 1971, "century": 20, "search": ""}, {"id": "9", "title": "Argelagues", "author": "Gemma Ruiz", "yearText": "2016", "isbn": "9788417420123", "year": 2016, "century": 21, "search": ""}, {"id": "10", "title": "Canciones de amor a quemarropa", "author": "Nickolas Butler", "yearText": "2014", "isbn": "9788415625995", "year": 2014, "century": 21, "search": ""}, {"id": "11", "title": "Carta d’una desconeguda", "author": "Stefan Zweig", "yearText": "1922", "isbn": "9788418908880", "year": 1922, "century": 20, "search": ""}, {"id": "12", "title": "Chicas bailarinas", "author": "Margaret Atwood", "yearText": "2013", "isbn": "9788466377430", "year": 2013, "century": 21, "search": ""}, {"id": "13", "title": "Cròniques de la veritat oculta", "author": "Pere Calders", "yearText": "1955", "isbn": "9788415192831", "year": 1955, "century": 20, "search": ""}, {"id": "14", "title": "Càndid o l’optimisme", "author": "Voltaire", "yearText": "1759", "isbn": "9791387800109", "year": 1759, "century": 18, "search": ""}, {"id": "15", "title": "De sobte pensa en mi", "author": "Jordi Dausà i Mascort", "yearText": "2021", "isbn": "9788412271836", "year": 2021, "century": 21, "search": ""}, {"id": "16", "title": "De sobte, truquen a la porta", "author": "Etgar Keret", "yearText": "2010", "isbn": "9788475883489", "year": 2010, "century": 21, "search": ""}, {"id": "17", "title": "Dies de frontera", "author": "Vicenç Pagès Jordà", "yearText": "2014", "isbn": "9788499309576", "year": 2014, "century": 21, "search": ""}, {"id": "18", "title": "Dones", "author": "Isabel-Clara Simó", "yearText": "1997", "isbn": "9788496863019", "year": 1997, "century": 20, "search": ""}, {"id": "19", "title": "Dos taüts negres i dos de blancs", "author": "Pep Coll", "yearText": "2013", "isbn": "9788499309132", "year": 2013, "century": 21, "search": ""}, {"id": "20", "title": "El candor del padre Brown", "author": "G. K. Chesterton", "yearText": "1911", "isbn": "9788446058656", "year": 1911, "century": 20, "search": ""}, {"id": "21", "title": "El colibrí", "author": "Sandro Veronesi", "yearText": "2019", "isbn": "9788417339517", "year": 2019, "century": 21, "search": ""}, {"id": "22", "title": "El corazón delator", "author": "Edgar Allan Poe", "yearText": "1843", "isbn": "9788418022661", "year": 1843, "century": 19, "search": ""}, {"id": "23", "title": "El curiós incident del gos a mitjanit", "author": "Mark Haddon", "yearText": "2003", "isbn": "9788418196850", "year": 2003, "century": 21, "search": ""}, {"id": "24", "title": "El dia de cap d’any", "author": "Edith Wharton", "yearText": "1924", "isbn": "9788419474667", "year": 1924, "century": 20, "search": ""}, {"id": "25", "title": "El festí de Babette", "author": "Isak Dinesen", "yearText": "1958", "isbn": "9788417998660", "year": 1958, "century": 20, "search": ""}, {"id": "26", "title": "El gran Gatsby", "author": "F. Scott Fitzgerald", "yearText": "1925", "isbn": "9791399140996", "year": 1925, "century": 20, "search": ""}, {"id": "27", "title": "El guardián invisible", "author": "Dolores Redondo", "yearText": "2013", "isbn": "9788419971531", "year": 2013, "century": 21, "search": ""}, {"id": "28", "title": "El jardí dels Finzi-Contini", "author": "Giorgio Bassani", "yearText": "1962", "isbn": "9788484379706", "year": 1962, "century": 20, "search": ""}, {"id": "29", "title": "El jardín de senderos que se bifurcan", "author": "Jorge Luis Borges", "yearText": "1941", "isbn": "9788481300185", "year": 1941, "century": 20, "search": ""}, {"id": "30", "title": "El llibre blau de Nebo", "author": "Manon Steffan Ros", "yearText": "2018", "isbn": "9788417339654", "year": 2018, "century": 21, "search": ""}, {"id": "31", "title": "El que resta del dia", "author": "Kazuo Ishiguro", "yearText": "1989", "isbn": "9788429776461", "year": 1989, "century": 20, "search": ""}, {"id": "32", "title": "El retrat de Dorian Gray", "author": "Oscar Wilde", "yearText": "1891", "isbn": "9788477271840", "year": 1891, "century": 19, "search": ""}, {"id": "33", "title": "El senyor de les mosques", "author": "William Golding", "yearText": "1954", "isbn": "9788419150875", "year": 1954, "century": 20, "search": ""}, {"id": "34", "title": "El somni d’una nit d’estiu", "author": "William Shakespeare", "yearText": "1600", "isbn": "9788494281556", "year": 1600, "century": 16, "search": ""}, {"id": "35", "title": "El vientre de la ballena", "author": "Javier Cercas", "yearText": "1997", "isbn": "9788490624531", "year": 1997, "century": 20, "search": ""}, {"id": "36", "title": "Els desposseïts", "author": "Ursula K. Le Guin", "yearText": "1974", "isbn": "9788419206244", "year": 1974, "century": 20, "search": ""}, {"id": "37", "title": "Els morts no parlen", "author": "Miquel Aguirre", "yearText": "2015", "isbn": "9788419415516", "year": 2015, "century": 21, "search": ""}, {"id": "38", "title": "Frankenstein", "author": "Mary Shelley", "yearText": "1818", "isbn": "9788419474506", "year": 1818, "century": 19, "search": ""}, {"id": "39", "title": "Històries imprevistes", "author": "Roald Dahl", "yearText": "1979", "isbn": "9788415954286", "year": 1979, "century": 20, "search": ""}, {"id": "40", "title": "Hôzuki, la llibreria de Mitsuko", "author": "Aki Shimazaki", "yearText": "2015", "isbn": "9788419735188", "year": 2015, "century": 21, "search": ""}, {"id": "41", "title": "I aleshores no en quedà cap", "author": "Agatha Christie", "yearText": "1939", "isbn": "9788419971906", "year": 1939, "century": 20, "search": ""}, {"id": "42", "title": "I del cel van caure tres pomes", "author": "Nariné Abgarian", "yearText": "2015", "isbn": "9788418857041", "year": 2015, "century": 21, "search": ""}, {"id": "43", "title": "Jo, que no he conegut els homes", "author": "Jacqueline Harpman", "yearText": "1995", "isbn": "9788417339593", "year": 1995, "century": 20, "search": ""}, {"id": "44", "title": "Josafat", "author": "Prudenci Bertrana", "yearText": "1906", "isbn": "9791399079050", "year": 1906, "century": 20, "search": ""}, {"id": "45", "title": "L’acabadora", "author": "Michela Murgia", "yearText": "2009", "isbn": "9788499305110", "year": 2009, "century": 21, "search": ""}, {"id": "46", "title": "L’home de la maleta", "author": "Ramon Solsona", "yearText": "2011", "isbn": "9788416600571", "year": 2011, "century": 21, "search": ""}, {"id": "47", "title": "L’últim amor de Baba Dúnia", "author": "Alina Bronsky", "yearText": "2015", "isbn": "9788494904950", "year": 2015, "century": 21, "search": ""}, {"id": "48", "title": "La clau", "author": "Jun’ichirō Tanizaki", "yearText": "1956", "isbn": "9788483309803", "year": 1956, "century": 20, "search": ""}, {"id": "49", "title": "La drecera", "author": "Miquel Martín Serra", "yearText": "2020", "isbn": "9791387726744", "year": 2020, "century": 21, "search": ""}, {"id": "50", "title": "La meva planta de taronja llima", "author": "José Mauro de Vasconcelos", "yearText": "1968", "isbn": "9788416213009", "year": 1968, "century": 20, "search": ""}, {"id": "51", "title": "La neta del senyor Linh", "author": "Philippe Claudel", "yearText": "2005", "isbn": "9788417214654", "year": 2005, "century": 21, "search": ""}, {"id": "52", "title": "La pell freda", "author": "Albert Sánchez Piñol", "yearText": "2002", "isbn": "9788418196980", "year": 2002, "century": 21, "search": ""}, {"id": "53", "title": "La punyalada", "author": "Marià Vayreda", "yearText": "1904", "isbn": "9788472268944", "year": 1904, "century": 20, "search": ""}, {"id": "54", "title": "La retornada", "author": "Donatella Di Pietrantonio", "yearText": "2017", "isbn": "9788418538100", "year": 2017, "century": 21, "search": ""}, {"id": "55", "title": "La trena", "author": "Laetitia Colombani", "yearText": "2017", "isbn": "9788418196867", "year": 2017, "century": 21, "search": ""}, {"id": "56", "title": "La venedora d’ous", "author": "Linda D. Cirino", "yearText": "1997", "isbn": "9788419334015", "year": 1997, "century": 20, "search": ""}, {"id": "57", "title": "La veritat sobre el cas Harry Quebert", "author": "Joël Dicker", "yearText": "2012", "isbn": "9788418196041", "year": 2012, "century": 21, "search": ""}, {"id": "58", "title": "Las edades de Lulú", "author": "Almudena Grandes", "yearText": "1989", "isbn": "9788411077798", "year": 1989, "century": 20, "search": ""}, {"id": "59", "title": "Les nostres riqueses", "author": "Kaouther Adimi", "yearText": "2017", "isbn": "9788417339142", "year": 2017, "century": 21, "search": ""}, {"id": "60", "title": "Les vuit muntanyes", "author": "Paolo Cognetti", "yearText": "2016", "isbn": "9788419394217", "year": 2016, "century": 21, "search": ""}, {"id": "61", "title": "Los asquerosos", "author": "Santiago Lorenzo", "yearText": "2018", "isbn": "9791388154744", "year": 2018, "century": 21, "search": ""}, {"id": "62", "title": "Manual per a dones de fer feines", "author": "Lucia Berlin", "yearText": "2015", "isbn": "9788494508509", "year": 2015, "century": 21, "search": ""}, {"id": "63", "title": "Maria Antonieta", "author": "Stefan Zweig", "yearText": "1932", "isbn": "9788419059116", "year": 1932, "century": 20, "search": ""}, {"id": "64", "title": "Matar un rossinyol", "author": "Harper Lee", "yearText": "1960", "isbn": "9788429774498", "year": 1960, "century": 20, "search": ""}, {"id": "65", "title": "Mil sols esplèndids", "author": "Khaled Hosseini", "yearText": "2007", "isbn": "9788499308753", "year": 2007, "century": 21, "search": ""}, {"id": "66", "title": "Monterosso mon amour", "author": "Ilja Leonard Pfeijffer", "yearText": "2022", "isbn": "9788477277040", "year": 2022, "century": 21, "search": ""}, {"id": "67", "title": "Musclos per sopar", "author": "Birgit Vanderbeke", "yearText": "1990", "isbn": "9788418908132", "year": 1990, "century": 20, "search": ""}, {"id": "68", "title": "Nosaltres en la nit", "author": "Kent Haruf", "yearText": "2015", "isbn": "9788415307662", "year": 2015, "century": 21, "search": ""}, {"id": "69", "title": "Ohan", "author": "Chiyo Uno", "yearText": "1957", "isbn": "9788416987351", "year": 1957, "century": 20, "search": ""}, {"id": "70", "title": "Orlando", "author": "Virginia Woolf", "yearText": "1928", "isbn": "9788418908774", "year": 1928, "century": 20, "search": ""}, {"id": "71", "title": "Permagel", "author": "Eva Baltasar", "yearText": "2018", "isbn": "9788473292269", "year": 2018, "century": 21, "search": ""}, {"id": "72", "title": "Pilar Prim", "author": "Narcís Oller", "yearText": "1906", "isbn": "9788490341995", "year": 1906, "century": 20, "search": ""}, {"id": "73", "title": "Pétronille", "author": "Amélie Nothomb", "yearText": "2014", "isbn": "9788433915313", "year": 2014, "century": 21, "search": ""}, {"id": "74", "title": "Si una tarda de juliol un borinot", "author": "Pep Puig", "yearText": "2023", "isbn": "9788412722758", "year": 2023, "century": 21, "search": ""}, {"id": "75", "title": "Siega", "author": "Neal Shusterman", "yearText": "2016", "isbn": "9788416858248", "year": 2016, "century": 21, "search": ""}, {"id": "76", "title": "Sin noticias de Gurb", "author": "Eduardo Mendoza", "yearText": "1991", "isbn": "9788432296994", "year": 1991, "century": 20, "search": ""}, {"id": "77", "title": "Solitud", "author": "Víctor Català", "yearText": "1905", "isbn": "9788429779851", "year": 1905, "century": 20, "search": ""}, {"id": "78", "title": "Somnis de trens", "author": "Denis Johnson", "yearText": "2011", "isbn": "9788419059314", "year": 2011, "century": 21, "search": ""}, {"id": "79", "title": "Sortir a robar cavalls", "author": "Per Petterson", "yearText": "2003", "isbn": "9788473292030", "year": 2003, "century": 21, "search": ""}, {"id": "80", "title": "Submissió", "author": "Michel Houellebecq", "yearText": "2015", "isbn": "9788433901606", "year": 2015, "century": 21, "search": ""}, {"id": "81", "title": "Tierra de campos", "author": "David Trueba", "yearText": "2017", "isbn": "9788433998323", "year": 2017, "century": 21, "search": ""}, {"id": "82", "title": "Torn de nit", "author": "Agustí Vehí", "yearText": "2012", "isbn": "9788415098409", "year": 2012, "century": 21, "search": ""}, {"id": "83", "title": "Totes les estacions de França", "author": "Oriol Ponsatí-Murlà", "yearText": "2014", "isbn": "9788497879354", "year": 2014, "century": 21, "search": ""}, {"id": "84", "title": "Tres llums", "author": "Claire Keegan", "yearText": "2010", "isbn": "9788494534874", "year": 2010, "century": 21, "search": ""}, {"id": "85", "title": "Tres Nadals", "author": "Quim Monzó", "yearText": "2003", "isbn": "9788477274049", "year": 2003, "century": 21, "search": ""}, {"id": "86", "title": "Un món feliç", "author": "Aldous Huxley", "yearText": "1932", "isbn": "9788499302201", "year": 1932, "century": 20, "search": ""}, {"id": "87", "title": "Una vil·la a Florència", "author": "William Somerset Maugham", "yearText": "1941", "isbn": "9788417998974", "year": 1941, "century": 20, "search": ""}, {"id": "88", "title": "Vera", "author": "Elizabeth von Arnim", "yearText": "1921", "isbn": "9788419474353", "year": 1921, "century": 20, "search": ""}, {"id": "89", "title": "Verd aigua", "author": "Marisa Madieri", "yearText": "1987", "isbn": "9788495587619", "year": 1987, "century": 20, "search": ""}, {"id": "90", "title": "Vestido de novia", "author": "Pierre Lemaitre", "yearText": "2009", "isbn": "9788490268216", "year": 2009, "century": 21, "search": ""}, {"id": "91", "title": "Wilt", "author": "Tom Sharpe", "yearText": "1976", "isbn": "9788499307381", "year": 1976, "century": 20, "search": ""}, {"id": "92", "title": "Winesburg, Ohio", "author": "Sherwood Anderson", "yearText": "1919", "isbn": "9788483305386", "year": 1919, "century": 20, "search": ""}];
+
+const el = id => document.getElementById(id);
+const q = el('q');
+const period = el('period');
+const sort = el('sort');
+const body = el('body');
+const grid = el('grid');
+const msg = el('msg');
+const filters = el('filters');
+const fmt = new Intl.NumberFormat('ca-ES');
+const cmp = new Intl.Collator('ca', {sensitivity: 'base', numeric: true});
+
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Prepare search field
+const list = DATA.map(r => ({
+  ...r,
+  search: norm([r.title, r.author, r.isbn].join(' '))
+}));
+
+function options() {
+  const old = period.value;
+  period.replaceChildren(new Option('Tots els segles', ''));
+  for (const n of [...new Set(list.map(r => r.century).filter(Boolean))].sort((a, b) => a - b)) {
+    period.add(new Option('Segle ' + n, String(n)));
+  }
+  if ([...period.options].some(o => o.value === old)) period.value = old;
+}
+
+function render() {
+  const term = norm(q.value.trim());
+  const cent = period.value ? Number(period.value) : 0;
+  let results = list.filter(r => {
+    if (term && !r.search.includes(term)) return false;
+    if (cent && r.century !== cent) return false;
+    return true;
+  });
+  if (sort.value === 'title') results.sort((a, b) => cmp.compare(a.title, b.title));
+  if (sort.value === 'author') results.sort((a, b) => cmp.compare(a.author, b.author));
+  if (sort.value === 'old' || sort.value === 'new') {
+    const sign = sort.value === 'old' ? 1 : -1;
+    results.sort((a, b) => a.year && b.year ? sign * (a.year - b.year) : Number(Boolean(b.year)) - Number(Boolean(a.year)));
+  }
+  const frag = document.createDocumentFragment();
+  for (const r of results) {
+    const tr = document.createElement('tr');
+    [r.id, r.title, r.author, r.yearText, r.isbn].forEach((value, i) => {
+      const td = document.createElement(i === 1 ? 'th' : 'td');
+      if (i === 1) td.scope = 'row';
+      if (i === 0 || i > 2) td.className = 'num';
+      td.textContent = value || '—';
+      tr.append(td);
+    });
+    frag.append(tr);
+  }
+  body.replaceChildren(frag);
+  grid.hidden = !results.length;
+  msg.textContent = !list.length
+    ? 'No hi ha llibres al rang enllaçat.'
+    : !results.length
+      ? 'Cap llibre coincideix amb la cerca o el filtre.'
+      : `${fmt.format(results.length)} de ${fmt.format(list.length)} ${list.length === 1 ? 'llibre' : 'llibres'}`;
+}
+
+options();
+q.addEventListener('input', render);
+period.addEventListener('change', render);
+sort.addEventListener('change', render);
+el('reset').addEventListener('click', () => {
+  q.value = '';
+  period.value = '';
+  sort.value = 'source';
+  render();
+});
+render();
+</script>
+</body>
+</html>
