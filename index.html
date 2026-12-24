@@ -123,18 +123,19 @@ function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;re
 function coverEl(r,small){const url=COVERS[r.isbn];const ph=()=>{const d=mk('div','cv ph');const h=hue(r.isbn||r.title);d.style.background=`linear-gradient(160deg,hsl(${h} 45% 32%),hsl(${(h+40)%360} 50% 22%))`;d.append(mk('b','',r.title),mk('i','',r.author));return d;};if(!url)return ph();const d=mk('div','cv');const img=document.createElement('img');img.src=url;img.alt='Coberta de '+r.title;img.loading='lazy';img.onerror=()=>d.replaceWith(ph());d.append(img);return d;}
 const NOTES={'9788494046766':'El club es va fer a la catedral de Girona, amb la Glòria Granell i en Gustau Torres.','9788412676624':'Va venir en Blai Gasull a comentar-lo.','9788419415516':'Va venir l’autor, Miquel Aguirre, a comentar-lo.','9788412271836':'Va venir l’autor, Jordi Dausà i Mascort, a comentar-lo.','9788412910841':'Vindrà en Josep Maria Codina Tobias, editor de Cap de Brot.'};
 const llocClub=r=>r.isbn==='9788494046766'?'Catedral de Girona':r.order<=28?'Escola Bosc de la Pabordia, Riera de Mus, 19, 17003 Girona':'Associació de veïns i veïnes de Palau-sacosta';
+const horaClub=r=>r.isbn==='9788494046766'?['T183000','T193000']:r.title==='Situacions insulars'?['T200000','T213000']:['T201500','T213000'];
 function enllacCalClub(r){const d=excelSerialToDate(r.clubSerial);if(!d)return '';
  const p2=n=>String(n).padStart(2,'0');
  const base=d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate());
  const titol='Club de lectura: '+r.title+(r.author?' — '+r.author:'');
  const detalls='Sessió del Club de lectura de Palau-sacosta sobre «'+r.title+'»'+(r.author?' de '+r.author:'')+'.'+(NOTES[r.isbn]?' '+NOTES[r.isbn]:'');
  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(titol)+
-  '&dates='+base+(r.title==='Situacions insulars'?'T200000/'+base+'T213000':'T201500/'+base+'T213000')+'&details='+encodeURIComponent(detalls)+
+  '&dates='+base+horaClub(r)[0]+'/'+base+horaClub(r)[1]+'&details='+encodeURIComponent(detalls)+
   '&location='+encodeURIComponent(llocClub(r));}
 function enllacIcsClub(r){const d=excelSerialToDate(r.clubSerial);if(!d)return '';
  const p2=n=>String(n).padStart(2,'0');
  const base=d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate());
- const ini=base+(r.title==='Situacions insulars'?'T200000':'T201500'),fi=base+'T213000';
+ const ini=base+horaClub(r)[0],fi=base+horaClub(r)[1];
  const escIcs=t=>t.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,');
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Club de lectura Palau//CA','BEGIN:VEVENT',
   'UID:'+ini+'-club@club-lectura-palau','DTSTAMP:'+ini,'DTSTART:'+ini,'DTEND:'+fi,
